@@ -1,0 +1,99 @@
+Hi, in this page, I am going to outline the steps I took in creating the app.
+
+The app is mainly based on "this guide":http://mherman.org/blog/2015/01/31/local-authentication-with-passport-and-express-4/#.VnVuWzZlMdU.
+The resultant files can be found on "this repo":https://github.com/mjhea0/passport-local-express4.
+
+The guide provides a pretty basic setup of the webapp with Express for the main framework,Mongoose and Passport for user authentication.
+
+At the end of the guide, I was able to create a simple webapp with login,register with username and password and logout functions. That was not enough for the GCI task as I needed to display user list and allow users to input other details such as name and email.
+
+Hence I took "another guide":http://cwbuecheler.com/web/tutorials/2013/node-express-mongo/ as reference.
+This guide was able to give me an idea on how to display user list after login. 
+
+***
+
+For the first part for my app, I followed through the first guide, so if anyone is thinking of replicating my app, go ahead and follow the guide or download the files from repo, the steps are pretty clear there. However, for the second part for the user list, I coded them myself hence I will do a step by step guide on the changes that I had made. I will not do too much explaining, you should check the guide if you have any doubts.
+
+If you are downloading the app straight from the repo, remember to follow the setup guide provided in this repo as well.
+
+***
+
+* First you would want to update the dependencies that we need for the second part in *package.json*
+<pre><code>"mongodb": "~2.0.33",
+"monk": "~1.0.1"</code></pre>
+
+* Next require the dependencies in *app.js*
+<pre><code>var mongo = require('mongodb');
+var monk = require('monk');
+var db = monk('localhost:27017/passport_local_mongoose_express4');</code></pre>
+
+* Add this into *app.js* as well
+<pre><code>app.use(function(req,res,next){
+    req.db = db;
+    next();
+});</code></pre>
+
+* You would want to edit the schema to take in email and name, make sure your Account variable in *account.js* in the models folder looks like this
+<pre><code>var Account = new Schema({
+	name: String,
+    username: String,
+    password: String,
+	email: String
+});</code></pre>
+
+* Next you want the user to access the user list with a link after they are logged in, add the code below in *index.jade* located in the views folder(all jade folders are in there)
+<pre><code>  br
+  if (user)
+    a(href="/userlist") UserList
+</code></pre>Indentation is very important in Jade.
+If you ever have any doubts about the indentation, try a html to jade converter like "this one":http://html2jade.org/ to find out what's wrong
+Make sure all three if statements match in indentation.
+
+* You would want to edit the register view such that it takes in email and name add these in *register.jade*
+<pre><code>      .form-group
+        input.form-control(type='text', name="email", placeholder='Email Address')
+      .form-group
+        input.form-control(type='text', name="name", placeholder='Name')</code></pre>They should be of the same indentation as the previous two from-control.
+
+* Add a new *userlist.jade* file in the views folder as our userlist page, it should contain the code below
+<pre><code>extends layout
+block content
+    h1.
+        User List
+    ul
+        each user, i in userlist
+            li
+                a(href="mailto:#{user.email}")= user.username</code></pre>
+
+* Now that you have all the views all setup and ready to go the last step you want to do is to edit *index.js* to create a function to compile all the users.
+<pre><code>router.get('/userlist', function(req, res) {
+    var db = req.db;
+    var collection = db.get('accounts');
+    collection.find({},{},function(e,docs){
+        res.render('userlist', {
+            "userlist" : docs
+        });
+    });
+});</code></pre>It's recommended that you add this directly below the following code<pre><code>router.get'/logout'</code></pre>
+
+***
+You are all set! Fire up the server and everything should work fine (remember to run mongodb.exe in the background)
+
+***
+Below I will include some screenshots to showcase the app.
+
+!https://github.com/PohSayKeong/GCI_UserList_webapp/blob/imagesForWiki/wikiimages/home.png!
+!https://github.com/PohSayKeong/GCI_UserList_webapp/blob/imagesForWiki/wikiimages/register.png!
+!https://github.com/PohSayKeong/GCI_UserList_webapp/blob/imagesForWiki/wikiimages/login.png!
+!https://github.com/PohSayKeong/GCI_UserList_webapp/blob/imagesForWiki/wikiimages/uponLogin.png!
+!https://github.com/PohSayKeong/GCI_UserList_webapp/blob/imagesForWiki/wikiimages/UserList.png!
+
+
+
+
+
+
+
+
+
+
